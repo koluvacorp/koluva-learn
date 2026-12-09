@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Koluva Learn</title>
+  <meta name="theme-color" content="#141416">
+  <meta name="description" content="Organizá materias, estudiá y medí tu progreso, también sin internet.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/koluva-learn-isotipo-color.svg">
+  <link rel="apple-touch-icon" href="assets/koluva-learn-app-icon-color-256.png">
+  <link rel="stylesheet" href="vendor/katex.min.css">
+  <link rel="stylesheet" href="assets/koluva-intro.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <a href="#/" class="brand"><img class="dark-only" src="assets/koluva-learn-imagotipo-white.svg" alt="Koluva Learn"><img class="light-only" src="assets/koluva-learn-imagotipo-ink.svg" alt="Koluva Learn"></a>
+      <div class="acts">
+        <a class="icon-btn" href="#/library" aria-label="Buscar / Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+        <span class="winctl">
+          <button type="button" data-win="min" aria-label="Minimizar">&#8211;</button>
+          <button type="button" data-win="max" aria-label="Maximizar">&#9633;</button>
+          <button type="button" data-win="close" aria-label="Cerrar">&#215;</button>
+        </span>
+      </div>
+    </header>
+    <div class="side"><nav aria-label="Koluva Learn"></nav></div>
+    <main></main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/katex.min.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="assets/koluva-intro.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/md.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/study.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/more.js"></script>
+  <script src="js/boot.js"></script>
+</body>
+</html>

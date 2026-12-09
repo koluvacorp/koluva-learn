@@ -1,0 +1,6 @@
+{ "1.0.0": {
+  "es": "Primera versión de escritorio: temario por materia, apuntes con fórmulas, ejercicios, simulacros, repaso espaciado, herramientas según el tipo de materia, uso sin internet y cuenta Koluva opcional.",
+  "en": "First desktop release: syllabus per course, notes with formulas, exercises, mock exams, spaced repetition, tools per kind of course, offline use and optional Koluva account.",
+  "pt": "Primeira versão para computador: programa por matéria, anotações com fórmulas, exercícios, simulados, revisão espaçada, ferramentas por tipo de matéria, uso offline e conta Koluva opcional.",
+  "fr": "Première version pour ordinateur : programme par matière, notes avec formules, exercices, examens blancs, répétition espacée, outils par type de matière, hors ligne et compte Koluva facultatif."
+} }

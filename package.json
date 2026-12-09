@@ -1,0 +1,39 @@
+{
+  "name": "koluva-learn",
+  "productName": "Koluva Learn",
+  "version": "1.0.0",
+  "description": "Study planner and learning workspace, offline first.",
+  "author": "Koluva",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "vendor": "node tools/vendor.cjs",
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist:win": "node tools/vendor.cjs && electron-builder --win nsis --x64",
+    "release:manifest": "node tools/create-update-manifest.cjs",
+    "release:publish": "node tools/publish.cjs"
+  },
+  "devDependencies": {
+    "dompurify": "^3.2.0",
+    "electron": "45.3.4",
+    "electron-builder": "26.18.0",
+    "katex": "^0.16.0",
+    "marked": "^15.0.0",
+    "mermaid": "^11.0.0"
+  },
+  "build": {
+    "appId": "com.koluva.learn",
+    "productName": "Koluva Learn",
+    "artifactName": "KoluvaLearn-${version}-Windows-${arch}-Setup.${ext}",
+    "directories": { "output": "release" },
+    "files": ["electron/**/*", "www/**/*", "release.config.json", "package.json"],
+    "asar": true,
+    "protocols": [{ "name": "Koluva Learn", "schemes": ["koluva-learn"] }],
+    "electronFuses": { "runAsNode": false, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "enableEmbeddedAsarIntegrityValidation": true, "onlyLoadAppFromAsar": true },
+    "win": { "target": "nsis", "icon": "www/assets/app-icon.png", "executableName": "KoluvaLearn" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowElevation": false, "packElevateHelper": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Koluva Learn", "deleteAppDataOnUninstall": false, "installerLanguages": ["es", "en", "fr", "pt_BR"], "language": "3082" }
+  }
+}
