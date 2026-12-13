@@ -1,4 +1,5 @@
-{ "1.0.0": {
+{ "1.0.1": {"es":"Nuevo modo rendimiento en Ajustes: quita animaciones, sombras y desenfoques. Los errores inesperados ahora se muestran en pantalla.","en":"New performance mode in Settings: removes animations, shadows and blur. Unexpected errors are now shown on screen.","pt":"Novo modo desempenho em Ajustes: remove animações, sombras e desfoques. Erros inesperados agora aparecem na tela.","fr":"Nouveau mode performance dans les Réglages : supprime animations, ombres et flous. Les erreurs inattendues s’affichent désormais."},
+  "1.0.0": {
   "es": "Primera versión de escritorio: temario por materia, apuntes con fórmulas, ejercicios, simulacros, repaso espaciado, herramientas según el tipo de materia, uso sin internet y cuenta Koluva opcional.",
   "en": "First desktop release: syllabus per course, notes with formulas, exercises, mock exams, spaced repetition, tools per kind of course, offline use and optional Koluva account.",
   "pt": "Primeira versão para computador: programa por matéria, anotações com fórmulas, exercícios, simulados, revisão espaçada, ferramentas por tipo de matéria, uso offline e conta Koluva opcional.",

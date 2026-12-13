@@ -205,11 +205,18 @@
   /* ---------- ajustes y cuenta ---------- */
   A.changes.setting = (key, el) => { A.data.settings[key] = el.type === 'checkbox' ? el.checked : el.value; A.data.settings.upd = Date.now(); A.applyPrefs(); A.commit(); };
   A.changes.lang = (id, el) => { A.lang = el.value; try { localStorage.setItem('koluva_lang', el.value); } catch { /* privado */ } A.render(); };
+  /* modo rendimiento: por dispositivo, no se sincroniza */
+  A.perf = () => { try { return localStorage.getItem('learn.perf') === '1'; } catch { return false; } };
+  A.changes.perf = (id, el) => { try { localStorage.setItem('learn.perf', el.checked ? '1' : '0'); } catch (e) { el.checked = !el.checked; return A.toast(t('actionError') + ' ' + e.message, true); } A.applyPrefs(); };
+  const showError = e => A.toast(t('actionError') + ' ' + String((e && e.message) || e).slice(0, 160), true);
+  g.addEventListener('error', e => { if (e.error) showError(e.error); });
+  g.addEventListener('unhandledrejection', e => showError(e.reason));
   A.applyPrefs = () => {
     const s = A.data.settings, root = document.documentElement;
     const dark = s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    root.dataset.motion = s.motion === 'off' || (s.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : 'on';
+    const perf = A.perf(); root.toggleAttribute('data-perf', perf);
+    root.dataset.motion = perf || s.motion === 'off' || (s.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : 'on';
     try { localStorage.setItem('koluva_learn_prefs', JSON.stringify({ theme: s.theme, motion: s.motion, opening: s.opening })); } catch { /* privado */ }
     g.learnHost?.theme(dark);
   };
@@ -258,7 +265,7 @@
       <section class="card"><h2>${t('appearance')}</h2><label class="field"><span>${t('language')}</span><select data-change="lang">${[['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français']].map(([v, l]) => `<option value="${v}" ${A.lang === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field"><span>${t('theme')}</span>${select('theme', [['system', t('system')], ['light', t('light')], ['dark', t('dark')]])}</label>
         <label class="field"><span>${t('motion')}</span>${select('motion', [['on', t('on')], ['system', t('system')], ['off', t('off')]])}</label>
-        ${check('opening', t('openingAnim'))}${check('notify', t('notifications'))}</section>
+        <label class="check"><input type="checkbox" data-change="perf" ${A.perf() ? 'checked' : ''}><span>${t('perfMode')}</span></label><p class="mute">${t('perfHelp')}</p>${check('opening', t('openingAnim'))}${check('notify', t('notifications'))}</section>
       <section class="card"><h2>${t('yourData')}</h2><p class="mute">${t('dataHint')}</p><div class="row">${A.btn(t('exportBackup'), 'export-backup')}${A.btn(t('importBackup'), 'import-pick', '', 'btn quiet')}${A.btn(t('exportDeck'), 'deck-export', '', 'text-btn')}</div></section>
       ${A.platformCard ? A.platformCard() : ''}</div>`;
   };

@@ -412,6 +412,9 @@ theme|Tema|Theme|Tema|Thème
 system|Seguir el sistema|Follow system|Seguir o sistema|Selon le système
 light|Claro|Light|Claro|Clair
 dark|Oscuro|Dark|Escuro|Sombre
+perfMode|Modo rendimiento|Performance mode|Modo desempenho|Mode performance
+perfHelp|Quita animaciones, sombras y desenfoques en este dispositivo.|Removes animations, shadows and blur on this device.|Remove animações, sombras e desfoques neste dispositivo.|Supprime animations, ombres et flous sur cet appareil.
+actionError|No se pudo completar:|Could not complete:|Não foi possível concluir:|Impossible de terminer :
 motion|Animaciones|Animations|Animações|Animations
 on|Activadas|On|Ativadas|Activées
 off|Desactivadas|Off|Desativadas|Désactivées
