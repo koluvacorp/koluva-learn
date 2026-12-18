@@ -321,6 +321,7 @@ body.focus-mode .app{grid-template-columns:minmax(0,1fr)}
 .xend .list li>b{text-align:right}
 .xearned{display:flex;flex-direction:column;align-items:center;color:var(--red)}
 .xearned .ic{width:54px;height:54px;fill:var(--red)}
+.xfig{display:flex;justify-content:center}.xfig svg{width:min(260px,100%);height:auto}.xth{margin-top:10px;width:100%}
 .xstars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .xstar{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);transition:transform .15s var(--ease),border-color .15s}
 .xstar .ic{width:24px;height:24px}

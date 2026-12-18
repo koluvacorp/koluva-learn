@@ -15,7 +15,9 @@ x.argentina.d|De la colonia a la democracia.|From colony to democracy.|Da colôn
 x.science|Ciencia|Science|Ciência|Sciences
 x.science.d|Tabla periódica, sistema solar y cuerpo humano.|Periodic table, solar system and human body.|Tabela periódica, sistema solar e corpo humano.|Tableau périodique, système solaire et corps humain.
 x.math|Matemática|Maths|Matemática|Mathématiques
-x.math.d|Ejercicios nuevos cada vez, de 1 a 5 estrellas.|Fresh exercises every time, 1 to 5 stars.|Exercícios novos sempre, de 1 a 5 estrelas.|Des exercices toujours neufs, de 1 à 5 étoiles.
+x.math.d|Ejercicios nuevos cada vez (1 a 5 estrellas) y teoría.|Fresh exercises every time (1 to 5 stars) and theory.|Exercícios novos sempre (1 a 5 estrelas) e teoria.|Des exercices toujours neufs (1 à 5 étoiles) et de la théorie.
+x.theory|Teoría|Theory|Teoria|Théorie
+x.theoryMix|Teoría mixta|Mixed theory|Teoria mista|Théorie mixte
 x.onlyEs|Este curso está solo en español.|This course is in Spanish only.|Este curso está só em espanhol.|Ce cours est uniquement en espagnol.
 x.mastered|Dominado|Mastered|Dominado|Maîtrisé
 x.masteredOf|{n} de {t} fichas dominadas|{n} of {t} cards mastered|{n} de {t} fichas dominadas|{n} fiches maîtrisées sur {t}

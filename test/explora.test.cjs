@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const X = require('../www/js/explora-core.js'), M = require('../www/js/explora-math.js'), K = require('../www/js/core.js');
+const X = require('../www/js/explora-core.js'), M = require('../www/js/explora-math.js'), K = require('../www/js/core.js'), katex = require('katex');
+require('../www/js/explora-math2.js');
 const root = path.join(__dirname, '..', 'www');
 for (const id of ['flags', 'capitals', 'world', 'argentina', 'science']) require(`../www/explora/data/${id}.js`);
 const D = globalThis.KLXDATA;
@@ -68,9 +69,22 @@ test('matemática: respuestas comprobadas, 4 opciones distintas, 4 idiomas', () 
     assert.ok(ex.check(), where);
     assert.equal(new Set(ex.options).size, 4, where);
     assert.equal(ex.options.filter(o => o === ex.a).length, 1, where);
-    assert.doesNotMatch(ex.options.join() + ex.tex + ex.t.join(), /NaN|undefined|Infinity/, where);
+    assert.doesNotMatch(ex.options.join() + ex.tex + ex.fig + ex.t.join(), /NaN|undefined|Infinity|\[object/, where);
+    assert.ok(ex.numeric || !ex.filled || /^-?\d/.test(ex.a), 'relleno ' + where);
+    if (seed <= 60) for (const o of [ex.tex, ...(ex.numeric ? [] : ex.options)]) if (o.includes('\\')) katex.renderToString(o.replace(/√(\d+)/g, '\\sqrt{$1}').replace(/π/g, '\\pi '), { throwOnError: true, strict: false });
     assert.equal(ex.t.length, 4, where);
     if (ex.numeric) { assert.ok(M.checkTyped(ex, ex.a), where); assert.equal(ex.options.filter(o => M.checkTyped(ex, o)).length, 1, where); }
+  }
+});
+
+test('teoría: cada ficha tiene tema, nivel, 4 opciones distintas y fuente', () => {
+  require('../www/explora/data/theory.js');
+  const items = D.theory.items, topics = new Set(M.TOPICS.map(x => x.id));
+  assert.ok(items.length >= 150, 'teoría ' + items.length);
+  assert.equal(new Set(items.map(x => x.q)).size, items.length);
+  for (const x of items) {
+    assert.ok(topics.has(x.topic), x.topic); assert.ok(x.level >= 1 && x.level <= 5, x.q);
+    assert.equal(new Set([x.a, ...x.w]).size, 4, x.q); assert.ok(x.why && x.src.startsWith('Wikipedia (es): '), x.q);
   }
 });
 

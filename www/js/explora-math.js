@@ -51,7 +51,7 @@
     r => { const x = int(r, -12, 20), b = nz(r, -15, 15); return { t: SOLVE, tex: `x ${signed(b)} = ${x + b}`, a: x, w: [x + 2 * b, -x, x + 1], check() { return this.a + b === x + b; } }; },
     r => { const x = nz(r, -10, 10), a = int(r, 2, 9), b = nz(r, -20, 20); return { t: SOLVE, tex: `${lin(a, b)} = ${a * x + b}`, a: x, w: [(a * x + 2 * b) / a, a * x, -x], check() { return a * this.a + b === a * x + b; } }; },
     r => { const x = nz(r, -8, 8), a = int(r, 2, 9), c = nz(r, -5, 1), b = nz(r, -9, 9); const d = a * x + b - c * x; return { t: SOLVE, tex: `${lin(a, b)} = ${lin(c, d)}`, a: x, w: [-x, round((d - b) / (a + c)), x + 1], check() { return a * this.a + b === c * this.a + d; } }; },
-    r => { const p = nz(r, -9, 9), q = nz(r, -9, 9); return { t: EXPAND, tex: `(x ${signed(p)})(x ${signed(q)})`, a: poly2(1, p + q, p * q), w: [poly2(1, p * q, p + q), poly2(1, 0, p * q), poly2(1, -(p + q), p * q), poly2(1, p + q, -p * q)], check() { const x = 7; return (x + p) * (x + q) === x * x + (p + q) * x + p * q; } }; },
+    r => { const p = nz(r, -9, 9), q = nz(r, -9, 9); return { t: EXPAND, tex: `(x ${signed(p)})(x ${signed(q)})`, a: poly2(1, p + q, p * q), w: [poly2(1, p * q, p + q), poly2(1, 0, p * q), poly2(1, -(p + q), p * q), poly2(1, p + q, -p * q), poly2(1, p + q, p * q + 1), poly2(1, p + q + 1, p * q), poly2(1, p + q - 1, p * q - 1)], check() { const x = 7; return (x + p) * (x + q) === x * x + (p + q) * x + p * q; } }; },
     r => { const p = int(r, -9, 9), q = int(r, p + 1, p + 12); const b = -(p + q), c = p * q; return { t: tx('Raíz mayor de la ecuación', 'Larger root of the equation', 'Maior raiz da equação', 'Plus grande racine de l’équation'), tex: `${poly2(1, b, c)} = 0`, a: q, w: [p, -q, -p, q + 1], check() { const x = this.a; return x * x + b * x + c === 0 && -b - x < x; } }; },
   ];
   T.geo = [
@@ -120,13 +120,14 @@
     const same = v => v === a || (NUMERIC.test(v) && NUMERIC.test(a) && near(val(v), val(a)));
     for (const w of x.w.filter(v => typeof v !== 'number' || Number.isFinite(v)).map(show)) if (options.length < 4 && !same(w) && !options.includes(w) && !/NaN|Infinity|undefined/.test(w)) options.push(w);
     // relleno cuando los errores típicos coinciden entre sí
+    const filled = options.length < 4;
     for (let k = 1; options.length < 4; k++) {
       const m = /^(-?\d+(?:\.\d+)?)(.*)$/.exec(a);
       const v = m ? String(round(Number(m[1]) + (k % 2 ? 1 : -1) * Math.ceil(k / 2))) + m[2] : `${a} + ${k}`;
       if (!same(v) && !options.includes(v)) options.push(v);
     }
     for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
-    return { topic, level, t: x.t, tex: x.tex || '', a, options, numeric: NUMERIC.test(a), check: () => x.check() };
+    return { filled, topic, level, t: x.t, tex: x.tex || '', fig: x.fig || '', a, options, numeric: NUMERIC.test(a), check: () => x.check() };
   }
   /** Acepta "3/4", "0,75" o "x = 3". */
   function checkTyped(ex, text) {
@@ -134,5 +135,7 @@
     if (!NUMERIC.test(s)) return false;
     return Math.abs(val(s) - val(ex.a)) <= (ex.a.includes('.') || s.includes('.') ? .006 : 1e-9);
   }
-  return { TOPICS, make, checkTyped };
+  // h y T: para que explora-math2.js sume temas con las mismas herramientas
+  const h = { int, nz, one, gcd, round, frac, val, signed, near, deriv, integral, fact, comb, CALC, SOLVE, DERIV, LIM, tx };
+  return { TOPICS, make, checkTyped, T, h };
 });

@@ -21,7 +21,8 @@
   /* ---------- datos (se cargan al entrar) ---------- */
   const loading = {};
   function load(id) {
-    if (id === 'math' || data(id)) return Promise.resolve();
+    if (id === 'math') return load('theory');
+    if (data(id)) return Promise.resolve();
     return loading[id] ||= new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = `explora/data/${id}.js`;
       s.onload = () => data(id) ? res() : rej(Error(id));
@@ -30,7 +31,7 @@
     });
   }
   const ensure = ids => {
-    const missing = ids.filter(id => id !== 'math' && !data(id));
+    const missing = ids.map(id => id === 'math' ? 'theory' : id).filter(id => !data(id));
     if (missing.length) Promise.all(missing.map(load)).then(() => { if (A.path()[0] === 'explora' || !A.path()[0]) A.render(); }).catch(() => { A.ui.xfail = true; A.toast(t('x.loadError'), true); if (A.path()[0] === 'explora') A.render(); });
     return !missing.length;
   };
@@ -56,7 +57,7 @@
   function hub() {
     const card = id => {
       let value = 0, line = '', due = 0;
-      if (id === 'math') { value = totalStars() / (M.TOPICS.length * 5); line = t('x.starsOf', { n: totalStars(), t: M.TOPICS.length * 5 }); }
+      if (id === 'math') { value = totalStars() / (M.TOPICS.length * 5); due = Object.values(rec(id)?.it || {}).filter(v => X.isDue(v)).length; line = t('x.starsOf', { n: totalStars(), t: M.TOPICS.length * 5 }); }
       else if (data(id)) { const p = X.progress(data(id).items, rec(id)); value = p.mastered / p.total; due = p.due; line = t('x.masteredOf', { n: p.mastered, t: p.total }); }
       return `<a class="card xcourse" href="#/explora/${id}"><span class="row between"><span class="xico">${svg(ICONS[id])}</span>${due ? `<span class="pill xdue">${t('x.dueToday')}: ${due}</span>` : ''}</span><h3>${t('x.' + id)}</h3><p class="mute">${t('x.' + id + '.d')}</p>${A.bar(value)}<small>${line || '&nbsp;'}</small></a>`;
     };
@@ -86,13 +87,17 @@
 
   /* ---------- matemática ---------- */
   const guided = () => { try { return localStorage.getItem('learn.xguided') === '1'; } catch { return false; } };
+  const theory = () => data('theory')?.items || [];
   function mathPage() {
+    const items = theory(), p = X.progress(items, rec('math'));
     return `<nav class="crumbs"><a href="#/explora">${t('navExplore')}</a><span>${t('x.math')}</span></nav>
       <header class="page-head"><div><h1>${t('x.math')}</h1><p class="mute">${t('x.mathHow')}</p></div>${A.btn(t('x.mix'), 'x-mix', '', 'btn')}</header>
       <section class="card"><div class="row between"><b>${t('x.starsOf', { n: totalStars(), t: M.TOPICS.length * 5 })}</b></div>${A.bar(totalStars() / (M.TOPICS.length * 5))}
         <label class="check"><input type="checkbox" data-change="xguided" ${guided() ? 'checked' : ''}><span>${t('x.guided')}</span></label>
         <label class="check"><input type="checkbox" data-change="xtyped" ${A.ui.xtyped ? 'checked' : ''}><span>${t('x.typedMode')}</span></label></section>
-      <div class="grid two">${M.TOPICS.map(x => { const st = stars(x.id); return `<section class="card xtopic"><h3>${esc(X.L(x.name, lang()))}</h3><div class="xstars">${[1, 2, 3, 4, 5].map(n => { const locked = guided() && n > 1 && !st[n - 2]; return `<button type="button" class="xstar ${st[n - 1] ? 'on' : ''}" data-a="x-math" data-id="${x.id}:${n}" ${locked ? `disabled title="${t('x.locked')}"` : ''} aria-label="${t('x.level', { n })}">${svg(STAR)}<small>${n}</small></button>`; }).join('')}</div></section>`; }).join('')}</div>`;
+      <section class="card"><div class="row between"><b>${t('x.theory')}</b><small>${t('x.masteredOf', { n: p.mastered, t: p.total })}</small></div>${A.bar(p.mastered / (p.total || 1), t('x.theory'))}${lang() === 'es' ? '' : `<p class="mute">${t('x.onlyEs')}</p>`}
+        <div class="row">${A.btn(t('x.theoryMix'), 'x-theory', ':choice', 'btn')}${A.btn(t('x.due') + (p.due ? ` (${p.due})` : ''), 'x-theory', ':due', 'btn quiet')}${A.btn(t('x.errors') + (p.wrong ? ` (${p.wrong})` : ''), 'x-theory', ':errors', 'btn quiet')}</div></section>
+      <div class="grid two">${M.TOPICS.map(x => { const st = stars(x.id); return `<section class="card xtopic"><h3>${esc(X.L(x.name, lang()))}</h3><div class="xstars">${[1, 2, 3, 4, 5].map(n => { const locked = guided() && n > 1 && !st[n - 2]; return `<button type="button" class="xstar ${st[n - 1] ? 'on' : ''}" data-a="x-math" data-id="${x.id}:${n}" ${locked ? `disabled title="${t('x.locked')}"` : ''} aria-label="${t('x.level', { n })}">${svg(STAR)}<small>${n}</small></button>`; }).join('')}</div>${items.some(q => q.topic === x.id) ? A.btn(`${t('x.theory')} (${items.filter(q => q.topic === x.id).length})`, 'x-theory', x.id + ':choice', 'btn quiet xth') : ''}</section>`; }).join('')}</div>`;
   }
   A.changes.xguided = (id, el) => { try { localStorage.setItem('learn.xguided', el.checked ? '1' : '0'); } catch { A.toast(t('actionError'), true); } A.render(); };
   A.changes.xtyped = (id, el) => { A.ui.xtyped = el.checked; };
@@ -114,17 +119,24 @@
     if (!queue.length) return A.toast(t(mode === 'due' ? 'x.noDue' : mode === 'errors' ? 'x.noErrors' : 'x.noDue'), mode !== 'due' && mode !== 'errors');
     start({ course: id, mode, queue, items, endAt: mode === 'timed' ? Date.now() + TIME : 0 });
   };
+  act['x-theory'] = v => {
+    const [topic, mode] = v.split(':'), items = theory().filter(x => !topic || x.topic === topic), random = rnd();
+    const queue = X.session(items, rec('math'), SIZE, random, mode);
+    if (!queue.length) return A.toast(t(mode === 'errors' ? 'x.noErrors' : 'x.noDue'));
+    start({ course: 'math', mode: 'theory', topic, sub: mode, queue });
+  };
   act['x-math'] = v => { const [topic, level] = v.split(':'); start({ course: 'math', mode: 'math', topic, level: Number(level), queue: Array(SIZE).fill(0), typed: A.ui.xtyped }); };
   act['x-mix'] = () => start({ course: 'math', mode: 'math', mix: true, queue: Array(500).fill(0), endAt: Date.now() + TIME });
   act['x-again'] = () => {
     const run = A.ui.xr; if (!run) return;
     if (run.course !== 'math') return act['x-start'](`${run.course}:${run.mode}`);
-    if (run.mix) act['x-mix'](); else act['x-math'](`${run.topic}:${run.level}`);
+    if (run.mode === 'theory') act['x-theory'](`${run.topic}:${run.sub}`); else if (run.mix) act['x-mix'](); else act['x-math'](`${run.topic}:${run.level}`);
   };
 
   /** Arma la pregunta actual. */
   function prepare() {
     const run = A.ui.xr, r = run.rnd; run.answered = null; run.shown = false;
+    if (run.mode === 'theory') { const x = run.queue[run.i]; run.item = x; run.q = { a: x.a, options: X.shuffle([x.a, ...x.w], r) }; return; }
     if (run.course === 'math') {
       if (run.mix) { const open = M.TOPICS.map(x => x.id); const topic = open[Math.floor(r() * open.length)]; const earned = stars(topic).filter(Boolean).length; run.q = M.make(topic, Math.min(5, 1 + Math.floor(r() * Math.max(2, earned + 1))), r); }
       else run.q = M.make(run.topic, run.level, r);
@@ -151,9 +163,9 @@
     run.streak = ok ? run.streak + 1 : 0; run.best = Math.max(run.best, run.streak);
     if (ok) { run.right++; run.points += 10 + Math.min(10, run.streak - 1) * 2; }
     const r = rec(run.course, true);
-    if (run.course !== 'math' && run.mode !== 'order') { X.grade(r, run.item.id, ok, Date.now(), run.mode === 'type'); if (!ok) run.wrong.push(run.item); }
+    if (run.mode === 'theory' || (run.course !== 'math' && run.mode !== 'order')) { X.grade(r, run.item.id, ok, Date.now(), run.mode === 'type'); if (!ok) run.wrong.push(run.item); }
     r.streak = Math.max(r.streak || 0, run.best); r.upd = Date.now();
-    if (run.course === 'math' && !ok) run.wrong.push(run.q);
+    if (run.mode === 'math' && !ok) run.wrong.push(run.q);
     A.save(); A.render();
     if (run.endAt) setTimeout(() => { if (A.ui.xr === run && !run.done) next(); }, ok ? 450 : 1100);
   }
@@ -167,7 +179,7 @@
     const run = A.ui.xr; if (run.done) return; run.done = true;
     const r = rec(run.course, true), total = run.i;
     if (run.endAt) r.best = Math.max(r.best || 0, run.points);
-    if (run.course === 'math' && !run.mix && run.right >= 8) {
+    if (run.mode === 'math' && !run.mix && run.right >= 8) {
       const st = [...stars(run.topic)];
       if (!st[run.level - 1]) { st[run.level - 1] = 1; r.st = { ...r.st, [run.topic]: st }; run.earned = true; }
     }
@@ -219,9 +231,13 @@
 
   function body(run) {
     const q = run.q;
+    if (run.mode === 'theory') {
+      const x = run.item;
+      return `<p class="xask">${esc(x.q)}</p><div class="xopts">${q.options.map((o, i) => `<button type="button" class="xopt ${state(run, i, o === q.a)}" style="--i:${i}" data-a="x-choose" data-id="${i}" ${run.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>${feedback(run, esc(q.a), `<p class="mute">${esc(x.why)}</p><small>${t('x.source')}: ${esc(x.src)}</small>`)}`;
+    }
     if (run.course === 'math') {
       const typed = run.typed && q.numeric;
-      return `<p class="xask">${esc(X.L(q.t, lang()))}</p>${q.tex ? `<div class="xtex">${g.katex.renderToString(lang() === 'en' ? q.tex : q.tex.replace(/(\d)\.(\d)/g, '$1{,}$2'), { throwOnError: false, displayMode: true })}</div>` : ''}
+      return `<p class="xask">${esc(X.L(q.t, lang()))}</p>${q.fig ? `<div class="xfig">${q.fig}</div>` : ''}${q.tex ? `<div class="xtex">${g.katex.renderToString(lang() === 'en' ? q.tex : q.tex.replace(/(\d)\.(\d)/g, '$1{,}$2'), { throwOnError: false, displayMode: true })}</div>` : ''}
         ${typed ? typeForm(run) : `<div class="xopts">${q.options.map((o, i) => `<button type="button" class="xopt ${state(run, i, o === q.a)}" style="--i:${i}" data-a="x-choose" data-id="${i}" ${run.answered ? 'disabled' : ''}>${tex(o)}</button>`).join('')}</div>`}
         ${feedback(run, tex(q.a))}`;
     }
@@ -250,11 +266,12 @@
       const c = data(id), total = run.i;
       return `<section class="card center xend"><h1>${t('x.done')}</h1>${A.ring(total ? run.right / total : 0, t('x.score', { n: run.right, t: total }))}<p>${t('x.points', { n: run.points })} · ${t('x.streak', { n: run.best })}</p>${run.earned ? `<p class="xearned">${svg(STAR, 'big')}<b>${t('x.earned', { n: run.level })}</b></p>` : ''}
         ${run.wrong.length && c ? `<h2>${t('x.toReview')}</h2><ul class="list">${run.wrong.slice(0, 12).map(x => `<li><span>${x.img ? flag(x.img) : esc(L(x.e || x.q, c))}</span><b>${esc(L(x.a, c))}</b></li>`).join('')}</ul>` : ''}
-        ${run.wrong.length && !c ? `<h2>${t('x.toReview')}</h2><ul class="list">${run.wrong.slice(0, 10).map(x => `<li><span>${x.tex ? g.katex.renderToString(x.tex, { throwOnError: false }) : esc(X.L(x.t, lang()))}</span><b>${tex(x.a)}</b></li>`).join('')}</ul>` : ''}
+        ${run.wrong.length && run.mode === 'theory' ? `<h2>${t('x.toReview')}</h2><ul class="list">${run.wrong.map(x => `<li><span>${esc(x.q)}</span><b>${esc(x.a)}</b></li>`).join('')}</ul>` : ''}
+        ${run.wrong.length && !c && run.mode !== 'theory' ? `<h2>${t('x.toReview')}</h2><ul class="list">${run.wrong.slice(0, 10).map(x => `<li><span>${x.tex ? g.katex.renderToString(x.tex, { throwOnError: false }) : esc(X.L(x.t, lang()))}</span><b>${tex(x.a)}</b></li>`).join('')}</ul>` : ''}
         <div class="row center">${A.btn(t('x.again'), 'x-again')}<a class="btn quiet" href="#/explora/${esc(id)}">${t('x.back')}</a></div></section>`;
     }
     const head = run.endAt ? `<div class="row between xhead"><b data-xclock>${t('x.seconds', { n: Math.ceil(Math.max(0, run.endAt - Date.now()) / 1000) })}</b>${A.bar(Math.max(0, run.endAt - Date.now()) / TIME)}<b>${run.points}</b></div>` : `<div class="row between xhead"><small>${run.i + 1}/${run.queue.length}</small>${A.bar(run.i / run.queue.length)}<small>${t('x.streak', { n: run.streak })}</small></div>`;
-    return `<nav class="crumbs"><a href="#/explora/${esc(id)}">${t('x.back')}</a><span>${run.course === 'math' && !run.mix ? esc(X.L(M.TOPICS.find(x => x.id === run.topic).name, lang())) + ' · ' + t('x.level', { n: run.level }) : t('x.' + (run.mix || run.mode === 'math' ? 'mix' : run.mode))}</span></nav>${head}<section class="card xplay ${run.answered ? '' : 'xin'}">${body(run)}</section>`;
+    return `<nav class="crumbs"><a href="#/explora/${esc(id)}">${t('x.back')}</a><span>${run.mode === 'theory' ? t('x.theory') : run.course === 'math' && !run.mix ? esc(X.L(M.TOPICS.find(x => x.id === run.topic).name, lang())) + ' · ' + t('x.level', { n: run.level }) : t('x.' + (run.mix || run.mode === 'math' ? 'mix' : run.mode))}</span></nav>${head}<section class="card xplay ${run.answered ? '' : 'xin'}">${body(run)}</section>`;
   }
 
   A.views.explora = (id, sub) => {
