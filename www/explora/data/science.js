@@ -1,4 +1,4 @@
-/* Ciencia: tabla periódica (IUPAC), sistema solar (NASA Solar System Exploration) y cuerpo humano (OpenStax Anatomy and Physiology). */
+/* Ciencia: elementos cotejados con Wikidata; sistema solar y cuerpo humano con Wikipedia (es), 2026-12-18. */
 (function () {
   'use strict';
   // símbolo|es|en|pt|fr, en orden de número atómico (IUPAC 2016, 118 elementos)
@@ -192,8 +192,11 @@ dna|molecule|¿Qué molécula guarda la información genética?|Which molecule s
   [['Mercurio', 'Mercury', 'Mercúrio', 'Mercure'], ['Venus', 'Venus', 'Vênus', 'Vénus'], ['La Tierra', 'Earth', 'Terra', 'La Terre'], ['Marte', 'Mars', 'Marte', 'Mars'], ['Júpiter', 'Jupiter', 'Júpiter', 'Jupiter'], ['Saturno', 'Saturn', 'Saturno', 'Saturne'], ['Urano', 'Uranus', 'Urano', 'Uranus'], ['Neptuno', 'Neptune', 'Netuno', 'Neptune']]
     .forEach((n, i) => items.push({ id: 'orbit:' + (i + 1), k: 'orbit', s: 'solar', y: i + 1, e: n, q: n.map((x, l) => [`¿En qué posición desde el Sol está ${x}?`, `What position from the Sun is ${x}?`, `Em que posição a partir do Sol está ${x}?`, `À quelle position à partir du Soleil se trouve ${x} ?`][l]), a: String(i + 1), x: ['1', '2', '3', '4', '5', '6', '7', '8'].filter(p => p !== String(i + 1)), src: 'NASA Solar System Exploration' }));
 
+  // fuente cotejada de cada ficha (tools/verify-explora-facts.cjs, 2026-12-18)
+  const SRC = {"solar:center":"Sol","solar:first":"Mercurio (planeta)","solar:hot":"Venus (planeta)","solar:big":"Júpiter (planeta)","solar:red":"Marte (planeta)","solar:rings":"Saturno (planeta)","solar:tilt":"Urano (planeta)","solar:far":"Neptuno (planeta)","solar:life":"Tierra","solar:titan":"Titán","solar:gany":"Ganimedes","solar:europa":"Europa (satélite)","solar:phobos":"Fobos (satélite)","solar:pluto":"Plutón (planeta enano)","solar:ceres":"Ceres","solar:galaxy":"Vía Láctea","solar:olymp":"Olympus Mons","solar:kuiper":"Cinturón de Kuiper","solar:light":"Unidad astronómica","solar:count":"Sistema solar","solar:year":"Año","body:pump":"Corazón","body:filter":"Riñón","body:gas":"Pulmón","body:bile":"Hígado","body:store":"Vesícula biliar","body:insulin":"Páncreas","body:absorb":"Intestino delgado","body:water":"Intestino grueso","body:largest":"Piel","body:balance":"Cerebelo","body:breath":"Diafragma (anatomía)","body:femur":"Fémur","body:stapes":"Estribo (anatomía)","body:knee":"Rótula","body:collar":"Clavícula","body:red":"Eritrocito","body:white":"Leucocito","body:plate":"Plaqueta","body:neuron":"Neurona","body:hemo":"Hemoglobina","body:bones":"Esqueleto humano","body:chrom":"Cromosoma","body:heart4":"Corazón","body:teeth":"Diente humano","body:vit":"Vitamina D","body:glucose":"Glucosa","body:dna":"Ácido desoxirribonucleico"};
+  for (const x of items) x.src = SRC[x.id] ? 'Wikipedia (es): ' + SRC[x.id] : x.s === 'solar' ? 'Wikipedia (es): Sistema solar' : 'Wikidata, elementos químicos (P1086, P246)';
   (globalThis.KLXDATA ||= {}).science = {
-    id: 'science', src: 'IUPAC Periodic Table of Elements; NASA Solar System Exploration; OpenStax Anatomy and Physiology',
+    id: 'science', src: 'Wikidata (elementos) y Wikipedia en español (artículo indicado en cada ficha)',
     sections: [{ id: 'elements', name: ['Tabla periódica', 'Periodic table', 'Tabela periódica', 'Tableau périodique'], order: ['Ordená por número atómico', 'Order by atomic number', 'Ordene por número atômico', 'Classez par numéro atomique'] }, { id: 'solar', name: ['Sistema solar', 'Solar system', 'Sistema solar', 'Système solaire'], order: ['Ordená desde el más cercano al Sol', 'Order from closest to the Sun', 'Ordene do mais próximo ao Sol', 'Classez du plus proche au plus loin du Soleil'] }, { id: 'body', name: ['Cuerpo humano', 'Human body', 'Corpo humano', 'Corps humain'] }],
     items,
   };
