@@ -1,8 +1,8 @@
 /* Koluva Learn: lógica pura (datos, migración, progreso, repaso, importación, exportación, fusión). Sin DOM. */
-(function (g, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else g.KL = f(); })(typeof self !== 'undefined' ? self : this, function () {
+(function (g, f) { if (typeof module === 'object' && module.exports) module.exports = f(require('./explora-core.js')); else g.KL = f(g.KLX); })(typeof self !== 'undefined' ? self : this, function (X) {
   'use strict';
   const DAY = 86400000;
-  const LISTS = ['programs', 'subjects', 'units', 'topics', 'lessons', 'notes', 'materials', 'exercises', 'attempts', 'exams', 'mocks', 'cards', 'errors', 'sessions', 'tasks', 'concepts', 'interruptions', 'templates', 'events', 'formulas'];
+  const LISTS = ['programs', 'subjects', 'units', 'topics', 'lessons', 'notes', 'materials', 'exercises', 'attempts', 'exams', 'mocks', 'cards', 'errors', 'sessions', 'tasks', 'concepts', 'interruptions', 'templates', 'events', 'formulas', 'explora'];
   const STATES = ['pending', 'studying', 'practicing', 'review', 'mastered'];
   const STATE_WEIGHT = { pending: 0, studying: .25, practicing: .55, review: .7, mastered: 1 };
   const SUBJECT_STATUS = ['Cursando', 'Regular', 'Promocionada', 'Aprobada', 'Final pendiente', 'Libre', 'Equivalencia'];
@@ -283,7 +283,7 @@
     for (const [id, at] of Object.entries(y.deleted)) deleted[id] = Math.max(deleted[id] || 0, at);
     for (const k of LISTS) {
       const map = new Map();
-      for (const item of [...x[k], ...y[k]]) { const prev = map.get(item.id); if (!prev || (item.upd || item.at || 0) > (prev.upd || prev.at || 0)) map.set(item.id, item); }
+      for (const item of [...x[k], ...y[k]]) { const prev = map.get(item.id); if (prev && k === 'explora') map.set(item.id, X.mergeRec(prev, item)); else if (!prev || (item.upd || item.at || 0) > (prev.upd || prev.at || 0)) map.set(item.id, item); }
       out[k] = [...map.values()].filter(item => !deleted[item.id] || (item.upd || 0) > deleted[item.id]);
     }
     out.deleted = deleted;

@@ -11,6 +11,12 @@ El instalador todavía no tiene firma de Windows: SmartScreen puede avisar. Comp
 
 Temario por materia con prerrequisitos, apuntes en Markdown con LaTeX y diagramas, banco de ejercicios, simulacros, repaso espaciado, planificador, temporizador de concentración, estadísticas, herramientas según el tipo de materia, importación de contenido generado con IA (sin API paga) y respaldos. La cuenta Koluva es opcional y solo sirve para sincronizar.
 
+## Explorá
+
+Cursos de cultura general hechos por Koluva (`www/explora/data/`): banderas, capitales, historia universal y argentina, ciencia y matemática por estrellas. Agregar un curso: un archivo de datos, su id en `COURSES` de `www/js/explora-ui.js` y sus textos en `explora-i18n.js`.
+
+Banderas y capitales se regeneran con `node tools/build-explora-geo.cjs <node_modules con flag-icons, world-countries e iso-3166-1>`. Créditos: flag-icons (MIT), mledoze/countries (ODbL), nombres de Unicode CLDR.
+
 ## Desarrollo
 
 ```bash

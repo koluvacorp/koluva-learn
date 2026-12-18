@@ -38,6 +38,7 @@
     up: '<path d="m6 15 6-6 6 6"/>',
     down: '<path d="m6 9 6 6 6-6"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.500-6 8-6s7 2 8 6"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
   };
   A.icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[name] || ''}</svg>`;
@@ -133,7 +134,7 @@
   /* ---------- rutas ---------- */
   A.path = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   A.go = path => { if (location.hash === '#/' + path) A.render(); else location.hash = '#/' + path; };
-  const NAV = [['', 'home', 'navHome'], ['subjects', 'cap', 'navSubjects'], ['review', 'brain', 'navReview'], ['plan', 'cal', 'navPlan'], ['focus', 'clock', 'navFocus'], ['library', 'book', 'navLibrary'], ['stats', 'stats', 'navStats'], ['settings', 'gear', 'navSettings']];
+  const NAV = [['', 'home', 'navHome'], ['subjects', 'cap', 'navSubjects'], ['review', 'brain', 'navReview'], ['explora', 'compass', 'navExplore'], ['plan', 'cal', 'navPlan'], ['focus', 'clock', 'navFocus'], ['library', 'book', 'navLibrary'], ['stats', 'stats', 'navStats'], ['settings', 'gear', 'navSettings']];
   let shownPath = null;
   A.render = () => {
     const parts = A.path(), name = parts[0] || '';
@@ -179,6 +180,7 @@
       <section class="card"><h2>${t('continue')}</h2>${resume ? `<a class="row-link" href="#/t/${esc(resume.id)}">${icon('book')}<span><b>${esc(resume.name)}</b><small>${esc(A.subjectName(resume.subject))}</small></span>${icon('right')}</a>` : A.empty(t('noTopicsYet'))}
         ${next && next.id !== resume?.id ? `<p class="sub-title">${t('recommended')}</p><a class="row-link" href="#/t/${esc(next.id)}">${icon('spark')}<span><b>${esc(next.name)}</b><small>${esc(A.subjectName(next.subject))}</small></span>${icon('right')}</a>` : ''}</section>
       <section class="card"><h2>${t('needsAttention')}</h2>${due || queue.length ? `<a class="row-link" href="#/review">${icon('again')}<span><b>${t('cardsDue', { n: due })}</b><small>${t('itemsQueue', { n: queue.length })}</small></span>${icon('right')}</a>` : A.empty(t('allClear'))}
+        ${A.exploraDue?.() ? `<a class="row-link" href="#/explora">${icon('compass')}<span><b>${t('x.reviewExplore', { n: A.exploraDue() })}</b></span>${icon('right')}</a>` : ''}
         <ul class="list">${events.map(e => `<li class="${days(e.date) <= 3 ? 'hot' : ''}"><span><b>${esc(e.title)}</b><small>${esc(e.sub)} · ${A.date(e.date)}</small></span><em>${days(e.date) < 0 ? t('overdue') : days(e.date) === 0 ? t('today') : t('inDays', { n: days(e.date) })}</em></li>`).join('')}</ul></section>
       <section class="card"><h2>${t('minutesPerDay')}</h2>${A.columns(week, t('minutesPerDay'))}</section>
       <section class="card"><h2>${t('progressBySubject')}</h2>${d.subjects.length ? `<ul class="list">${d.subjects.map(s => `<li><a href="#/s/${esc(s.id)}">${esc(s.name)}</a>${A.bar(K.subjectProgress(d, s.id))}<em>${A.pct(K.subjectProgress(d, s.id))}</em></li>`).join('')}</ul>` : A.empty(t('noSubjects'))}</section>

@@ -41,6 +41,8 @@ test('fusión: gana lo más nuevo y lo borrado no vuelve', () => {
   for (const m of [K.merge(a, b), K.merge(b, a)]) assert.deepEqual(m.subjects.map(s => s.name), ['nuevo']);
 });
 
+// Explorá suma sus textos al mismo diccionario
+globalThis.KLI18N = I; require('../www/js/explora-i18n.js');
 test('textos completos en los 4 idiomas y sin claves faltantes', () => {
   for (const [k, v] of Object.entries(I)) assert.ok(v.length === 4 && v.every(Boolean), k);
   const src = fs.readdirSync(path.join(__dirname, '../www/js')).map(f => fs.readFileSync(path.join(__dirname, '../www/js', f), 'utf8')).join('\n');
@@ -49,7 +51,7 @@ test('textos completos en los 4 idiomas y sin claves faltantes', () => {
     'hello.morning', 'hello.afternoon', 'hello.evening', 'easy', 'medium', 'hard', 'again', 'good', 'exam.partial', 'exam.final', 'exam.makeup', 'exam.practical', 'material.link', 'material.document', 'material.pdf', 'material.video', 'material.image',
     'addFormula', 'addSnippet', 'addCase', 'formulaLatex', 'whenToUse', 'code', 'facts', 'legalIssue', 'rule', 'application', 'conclusion', 'empty.formulas', 'empty.snippets', 'empty.cases', 'occHelpEdit', 'occHelpStudy', 'mark.exam', 'mark.task', 'mark.goal', 'mark.studied',
     'exitFocus', 'distractionFree', 'breakLabel', 'focusBlock', 'pause', 'resume', 'start', 'soundOff', 'soundOn', ...['idle', 'syncing', 'ok', 'offline', 'error', 'unavailable', 'tooBig', 'signedOut'].map(x => 'sync.' + x), 'signUp', 'signIn', 'haveAccount', 'noAccount', 'authError',
-    'tabSyllabus', 'tabNotes', 'tabExercises', 'tabExams', 'tabReview', 'tabStats', 'tabMaterial', 'navHome', 'navSubjects', 'navReview', 'navPlan', 'navFocus', 'navLibrary', 'navStats', 'navSettings', 'cards', 'tasks', 'topic', 'conceptMap', 'back_'];
+    'tabSyllabus', 'tabNotes', 'tabExercises', 'tabExams', 'tabReview', 'tabStats', 'tabMaterial', 'navHome', 'navSubjects', 'navReview', 'navPlan', 'navFocus', 'navLibrary', 'navStats', 'navSettings', 'cards', 'tasks', 'topic', 'conceptMap', 'back_', 'navExplore', ...['flags', 'capitals', 'world', 'argentina', 'science', 'math'].flatMap(x => ['x.' + x, 'x.' + x + '.d']), ...['cards', 'choice', 'rchoice', 'pick', 'type', 'tf', 'order', 'timed', 'due', 'errors'].flatMap(x => ['x.' + x, 'x.' + x + '.d']), 'x.mix'];
   assert.deepEqual([...new Set([...used, ...dynamic])].filter(k => !I[k]), []);
 });
 
